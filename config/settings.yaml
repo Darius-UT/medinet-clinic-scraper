@@ -1,0 +1,122 @@
+app:
+  name: "medinet-clinic-scraper"
+  environment: "local"
+  timezone: "Asia/Ho_Chi_Minh"
+
+site:
+  base_url: "http://thongtin.medinet.org.vn"
+  license_path: "/Giấy-phép-hoạt-động"
+  license_url: "http://thongtin.medinet.org.vn/Giấy-phép-hoạt-động"
+
+request:
+  timeout_seconds: 30
+  connect_timeout_seconds: 10
+  read_timeout_seconds: 30
+
+  max_retries: 3
+  retry_backoff_seconds: 2
+
+  # Delay nhẹ để tránh request quá dồn dập.
+  delay_seconds: 0.2
+
+  headers:
+    User-Agent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/148.0.0.0 Safari/537.36"
+    Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8"
+    Accept-Language: "vi-VN,vi;q=0.9,en-US;q=0.8,en;q=0.7"
+    Cache-Control: "no-cache"
+    Pragma: "no-cache"
+    Upgrade-Insecure-Requests: "1"
+
+crawler:
+  # null nghĩa là crawl toàn bộ.
+  # Khi test có thể đổi thành 2 hoặc 3.
+  max_pages: null
+
+  # null nghĩa là crawl toàn bộ record.
+  # Khi test có thể đổi thành 20 hoặc 50.
+  max_records: null
+
+  crawl_list_pages: false
+  crawl_detail_pages: false
+
+  save_raw_html: true
+
+  # Dừng khi gặp số trang đã crawl trước đó.
+  resume_enabled: true
+
+  # Bảng danh sách hiện tại có 10 dòng/trang.
+  expected_rows_per_page: 10
+
+  # Với ASP.NET WebForms, không reuse hidden fields cũ quá lâu.
+  refresh_hidden_fields_each_request: true
+
+webforms:
+  form_id: "Form"
+
+  hidden_fields:
+    - "StylesheetManager_TSSM"
+    - "ScriptManager_TSM"
+    - "__EVENTTARGET"
+    - "__EVENTARGUMENT"
+    - "__VIEWSTATE"
+    - "__VIEWSTATEGENERATOR"
+    - "__VIEWSTATEENCRYPTED"
+    - "__EVENTVALIDATION"
+    - "ScrollTop"
+    - "__dnnVariable"
+
+  default_event_argument: ""
+
+selectors:
+  list_table_id: "dnn_ctr422_TimKiemGPHD_grvGPHN"
+  pager_container_css: "ul.pagination"
+  detail_modal_id: "myGPHDModal"
+
+columns:
+  list:
+    - "stt"
+    - "ten_co_so"
+    - "so_giay_phep_raw"
+    - "so_giay_phep"
+    - "ma_so_doanh_nghiep"
+    - "dia_chi"
+    - "ngay_cap"
+    - "tinh_trang"
+    - "ma_co_so"
+    - "so_cchn"
+    - "detail_event_target"
+    - "source_page"
+
+  detail:
+    - "nguoi_phu_trach_chuyen_mon_ky_thuat"
+    - "pham_vi_hoat_dong"
+    - "lich_lam_viec"
+    - "danh_sach_nhan_su_raw"
+    - "danh_muc_ky_thuat_raw"
+    - "detail_raw_text"
+    - "detail_raw_html_path"
+
+output:
+  encoding: "utf-8-sig"
+
+  raw_list_pages_dir: "data/raw/list_pages"
+  raw_detail_pages_dir: "data/raw/detail_pages"
+
+  list_records_path: "data/interim/list_records.csv"
+  detail_records_path: "data/interim/detail_records.csv"
+  errors_path: "data/interim/crawl_errors.csv"
+
+  excel_path: "data/output/medinet_clinics.xlsx"
+
+  excel_sheets:
+    all_records: "all_records"
+    summary: "summary"
+    errors: "errors"
+    raw_list_records: "raw_list_records"
+    raw_detail_records: "raw_detail_records"
+
+logging:
+  log_dir: "logs"
+  log_file: "logs/crawler.log"
+  level: "INFO"
+  format: "%(asctime)s | %(levelname)s | %(name)s | %(message)s"
